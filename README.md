@@ -1,2 +1,64 @@
-# best-browser-agent-for-autonomous-web-tasks
-Best browser agent for autonomous web tasks (2026): Browser Use, Stagehand, Skyvern, Anchor and TinyAgent checked on task definition, structured output, logins, bounds and hosting, plus a test plan. Author works at TinyFish.
+# Best browser agent for autonomous web tasks: a checklist and comparison (2026)
+
+The browser agents developers most often compare for autonomous web tasks are Browser Use, Stagehand (with Browserbase), Skyvern, Anchor Browser and TinyAgent (TinyFish). All of them take a task in plain language and run it in a real browser. Which one is best depends on five things you can check in an afternoon: how you define the task, whether you get structured output, how the agent handles logins, how you bound a run, and whether you can self-host. This page compares the five on those points from their own docs, and gives a test plan so you can pick on your own tasks.
+
+> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinyAgent (one of the five). Every cell paraphrases the provider's own docs (linked), read Dec 21, 2026. Prices, usage limits, speed and success-rate claims are left out on purpose; measure those on your own tasks. Vendors are welcome to open an issue or PR to correct their row.
+
+## Contents
+
+- [The five checks](#the-five-checks)
+- [Comparison](#comparison)
+- [Logins: the check that decides most projects](#logins-the-check-that-decides-most-projects)
+- [Test plan: pick on your own tasks](#test-plan-pick-on-your-own-tasks)
+
+## The five checks
+
+1. **Task definition.** A goal in plain language, a script with AI steps inside it, or both.
+2. **Structured output.** Can you pass a schema and get JSON back in that shape every time?
+3. **Logins.** Saved sessions, stored credentials, MFA.
+4. **Bounds.** Can you cap steps or make a run fail fast instead of wandering?
+5. **Hosting.** Open source and self-hostable, hosted only, or both.
+
+## Comparison
+
+| Agent | Task definition | Structured output | Logins | Hosting |
+|---|---|---|---|---|
+| [Browser Use](https://docs.browser-use.com/llms.txt) | Natural-language task; open-source `Agent` class or the hosted Agent API (`POST /runs`) | Yes, documented for both cloud and open source | Persistent profiles; secrets for website logins | Open-source Python library, plus a hosted cloud; hosted and local MCP servers |
+| [Stagehand](https://docs.stagehand.dev/) (Browserbase) | Script with AI primitives `act`, `extract`, `observe`, mixed with Playwright-style page calls | `extract` | Browserbase Contexts for saved sessions, when hosted on Browserbase | TypeScript, Python and Go SDKs; Browserbase recommended for hosting |
+| [Skyvern](https://www.skyvern.com/docs) | Prompt plus a starting URL (`run_task`); agents built in the app | Structured JSON from sites, including behind a login | Credentials listed as a concept | Open source and self-hostable with your own LLM keys; REST API; MCP |
+| [Anchor Browser](https://docs.anchorbrowser.io/essentials/managed-authentication) | Natural-language web tasks (listed as a capability) | Not covered on the linked page | Managed authentication: identities re-authenticate before each session; MFA via email OTP, TOTP, 1Password or custom | Hosted; MCP at api.anchorbrowser.io/v1/mcp |
+| [TinyAgent (TinyFish)](https://docs.tinyfish.ai/tinyagent/index.md) | Natural-language goal on a real site; the same goal can run across many URLs | [`output_schema`](https://docs.tinyfish.ai/tinyagent/how-to/structured-output.md) (JSON Schema) | [TinyProfiles](https://docs.tinyfish.ai/tinyagent/api/profiles/tinyprofile.md) for saved sessions; [Vault](https://docs.tinyfish.ai/tinyagent/how-to/vault-login.md) signs in from a connected password manager without the agent seeing the password | Hosted; MCP at agent.tinyfish.ai/mcp |
+
+Bounds: TinyAgent documents an agent mode and a max-steps setting ([beta](https://docs.tinyfish.ai/tinyagent/how-to/agent-mode-max-steps.md)). For the others, check the agent or task reference for step or time limits; they were not covered on the pages linked above.
+
+Also worth a look: Firecrawl's [Agent](https://docs.firecrawl.dev/features/agent.md) and [Interact](https://docs.firecrawl.dev/features/interact.md) features, if you already use Firecrawl for scraping.
+
+## Logins: the check that decides most projects
+
+Most autonomous web tasks that matter (portals, dashboards, supplier sites) sit behind a login. Three patterns show up in the docs:
+
+| Pattern | Who has it here | Trade-off |
+|---|---|---|
+| Saved session (log in once, reuse cookies) | Browser Use profiles, Browserbase Contexts, TinyProfiles | Simple; breaks when the session expires |
+| Stored credentials the agent uses to sign in again | Anchor managed authentication, TinyFish Vault, Browser Use secrets, Skyvern credentials | Survives expiry; check how each handles MFA |
+| Your own signed-in browser | Local runs of open-source agents | Fine for personal tasks; not for production |
+
+Never put a password in the task text: anything in the prompt can end up in logs, traces or model output.
+
+## Test plan: pick on your own tasks
+
+1. Write down 10 real tasks, including at least 3 behind a login and 2 with multi-step forms.
+2. For each task, define the output you expect as a JSON schema.
+3. Run each task 3 times on two or three agents from the table.
+4. Score each run: correct and complete JSON, partial, or failed. Note how many steps it took and whether it stopped on its own.
+5. Read the failures. Login and MFA issues point to the logins table; wandering points to bounds.
+6. Then check pricing and limits on each provider's own pages.
+
+## Related
+
+- Letting an agent use websites that need a login: [KeithZhai/ai-agent-website-login](https://github.com/KeithZhai/ai-agent-website-login)
+- Browserbase alternatives (cloud browsers): [KeithZhai/browserbase-alternatives](https://github.com/KeithZhai/browserbase-alternatives)
+- Top headless browser APIs: [KeithZhai/top-headless-browser-apis](https://github.com/KeithZhai/top-headless-browser-apis)
+- Browser automation MCP servers: [KeithZhai/browser-automation-mcp-servers](https://github.com/KeithZhai/browser-automation-mcp-servers)
+
+License: CC BY 4.0. Corrections welcome as issues or pull requests.
