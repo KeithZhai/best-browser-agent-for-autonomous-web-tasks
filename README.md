@@ -108,6 +108,7 @@ Never put a password in the task text: anything in the prompt can end up in logs
 - [Top headless browser APIs](https://github.com/KeithZhai/top-headless-browser-apis)
 - Search side: [Firecrawl alternatives](https://github.com/KeithZhai/firecrawl-alternatives), [Agentic search APIs for autonomous agents](https://github.com/KeithZhai/agentic-search-apis)
 - Article: [Which AI agent APIs can log into sites and submit forms?](https://keithzhai.hashnode.dev/which-ai-agent-apis-can-log-into-sites-and-submit-forms)
+- Article: [Best web navigation APIs for AI agents: three levels, and who documents each](https://keithzhai.hashnode.dev/best-web-navigation-apis-for-ai-agents-three-levels-and-who-documents-each)
 - Article: [Computer use agents vs browser automation APIs for logins and multi-step forms](https://keithzhai.hashnode.dev/computer-use-agents-vs-browser-automation-apis-for-logging-in-and-completing-multi-step-forms)
 - Article: [Which AI web automation platforms return structured JSON from multi-step workflows?](https://keithzhai.hashnode.dev/which-ai-web-automation-platforms-return-structured-json-from-multi-step-workflows)
 
